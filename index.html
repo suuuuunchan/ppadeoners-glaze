@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>빠더너스 괴담 — 글레이즈 공포 패스</title>
+<script>document.documentElement.classList.add("js");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+<link rel="preload" as="image" href="assets/image73.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- 스크롤 트랙 — 스텝마다 data-span 장(페이지) 만큼 높이를 차지. 페이지는 script.js 가 생성 -->
+<div class="track" id="track" aria-hidden="true"></div>
+
+<!-- 고정 무대 — 375×812 프레임을 화면에 맞춰 스케일 -->
+<div class="stage-wrap" id="stageWrap">
+<main class="stage" id="stage">
+
+  <!-- ============ 시퀀스 1_1 ============ -->
+  <section class="step" data-step="1_1" data-span="1" data-node-id="2061:120">
+    <div class="center">
+      <p class="serif t30" data-reveal="load" data-node-id="2061:138">조금 늦은 시간인<br />00시 00분</p>
+    </div>
+  </section>
+
+  <!-- ============ 시퀀스 1_2 → 1_3 (문장 → 이어서 호수가 blur in) ============ -->
+  <section class="step step-lake" data-step="1_2-1_3" data-span="3" data-node-id="2061:35">
+    <div class="lake-img" data-reveal="load" data-reveal-after="lake-text" data-node-id="2061:60">
+      <img src="assets/image73.png" alt="" />
+    </div>
+    <div class="lake-fade" data-node-id="2065:1053"></div>
+    <div class="center">
+      <p class="serif t30" data-reveal="load" data-reveal-id="lake-text" data-node-id="2061:53">그렇게 우리는<br />호수에 도착했다</p>
+    </div>
+  </section>
+
+  <!-- ============ 시퀀스 2_1 → 2_3 (375×1418 긴 프레임 + 홀드 + 줌인 2장)
+       1) 홀드 구간(data-hold=420): 프레임이 제자리에 선 채 --hp 만 0→1 로 흐르고,
+          말풍선 3개가 그 진행률(0.06 / 0.33 / 0.60)에 물려 하나씩 뜬다.
+          화면이 멈춰 있으니 Figma 구도 그대로 세 개가 쌓이는 것을 보게 된다.
+       2) 홀드가 끝나면 프레임이 올라가기 시작하고(--sy), 240 에서 하단 물속 얼굴이 물결로 등장한다.
+          각 요소는 【스크롤 도달】과 【앞 요소 연출 완료】를 모두 만족해야 재생 —
+          빠르게 던져도 앞 말풍선이 다 뜨기 전까지는 다음이 나오지 않는다.
+       3) 긴 장을 다 내린 뒤 이어지는 장에서 --q 에 물려 얼굴이 2_3 프레이밍으로 확대되고,
+          호수·말풍선은 같이 사라진다. (구 2_2 시퀀스를 여기에 흡수) ============ -->
+  <section class="step step-talk" data-step="2_1-2_3" data-tall="1418" data-hold="420" data-span="3" data-node-id="2069:1109">
+    <div class="tall">
+      <div class="talk-water" data-reveal="ripple" data-sy-at="240" data-reveal-after="b3" data-node-id="2069:1090"><img src="assets/image76.png" alt="" /></div>
+      <div class="talk-lake" data-reveal="load" data-node-id="2069:1110"><img src="assets/image73.png" alt="" /></div>
+      <div class="talk-fade" data-node-id="2069:1091"></div>
+
+      <div class="talk-bubbles">
+        <div class="bubble bubble-1" data-reveal="load" data-hold-at="0.06" data-reveal-id="b1" data-node-id="2069:1129">
+          <img class="bubble-shape" src="assets/fukidashi.png" alt="" />
+          <p class="serif bubble-text t11" data-node-id="2069:1131">여기 낚시터 금지사항이<br />적혀있는데요?</p>
+        </div>
+        <div class="bubble bubble-2" data-reveal="load" data-hold-at="0.33" data-reveal-after="b1" data-reveal-id="b2" data-node-id="2069:1132">
+          <img class="bubble-shape" src="assets/fukidashi.png" alt="" />
+          <p class="serif bubble-text t14" data-node-id="2069:1134">가끔 물 위에 사람 얼굴처럼<br />보이는 현상을 목격할 수 있다?<br />..좀 무서운데</p>
+        </div>
+        <div class="bubble bubble-3" data-reveal="load" data-hold-at="0.60" data-reveal-after="b2" data-reveal-id="b3" data-node-id="2069:1135">
+          <img class="bubble-shape" src="assets/fukidashi.png" alt="" />
+          <p class="serif bubble-text t11" data-node-id="2069:1137">뭐야ㅋㅋ 얼른<br />들어가기나 하자</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 시퀀스 3_1 ============ -->
+  <section class="step" data-step="3_1" data-span="1" data-node-id="2060:128">
+    <div class="center">
+      <p class="serif t30" data-reveal="load" data-node-id="2061:98">우리는 음산한 호수를<br />뒤로 한 채<br />실내로 들어갔고</p>
+    </div>
+  </section>
+
+  <!-- ============ 시퀀스 3_2 ============ -->
+  <section class="step" data-step="3_2" data-span="1" data-node-id="2061:100">
+    <div class="center">
+      <p class="serif t30" data-reveal="load" data-node-id="2061:118">다같이 모여 앉아<br />서로가 아는<br />괴담을 풀기 시작했다</p>
+    </div>
+  </section>
+
+  <!-- ============ 시퀀스 4 (스텝이 열리면 모든 요소가 한 번에 blur in, 홀드 2장)
+       포스터는 캐러셀 — 가운데 한 장이 서고 다음 장이 오른쪽에 40% 로 걸친다.
+       좌우 화살표(같은 버튼을 좌우 반전해 쓴다)와 스와이프로 넘긴다. ============ -->
+  <section class="step step-choose" data-step="4" data-span="2" data-node-id="2072:2501">
+    <div class="s4-fire" data-reveal="load" data-node-id="2072:2502"><img src="assets/image74.png" alt="" /></div>
+    <div class="s4-fade" data-node-id="2072:2503"></div>
+
+    <div class="center title">
+      <p class="serif t30" data-reveal="load" data-node-id="2072:2521">어떤 이야기를<br />들어볼까?</p>
+    </div>
+
+    <div class="carousel" data-reveal="load" data-carousel>
+      <div class="carousel-rail">
+        <div class="slide" data-node-id="2072:2522"><img src="assets/image78.png" alt="산 길" /></div>
+        <div class="slide" data-node-id="2072:2571"><img src="assets/image78.png" alt="산 길 2" /></div>
+      </div>
+    </div>
+    <button type="button" class="nav nav-prev" data-reveal="load" data-carousel-prev aria-label="이전 이야기" data-node-id="2072:2569">
+      <img src="assets/arrow_prev.svg" alt="" />
+    </button>
+    <button type="button" class="nav nav-next" data-reveal="load" data-carousel-next aria-label="다음 이야기" data-node-id="2072:2565">
+      <img src="assets/arrow_prev.svg" alt="" />
+    </button>
+
+    <a href="#" class="btn btn-choose" data-reveal="load" data-node-id="2072:2560"><span class="serif t18">자세히 보기</span></a>
+  </section>
+
+  <!-- ============ 시퀀스 5
+       TV 는 Figma 에서 비디오 fill 이다. assets/tv_room.mp4 를 넣으면 그대로 재생되고,
+       파일이 없으면 poster(고해상도 스틸)가 그 자리를 지킨다 — 마크업은 그대로 둬도 된다. ============ -->
+  <section class="step step-record" data-step="5" data-span="1" data-node-id="2072:2530">
+    <div class="s5-tv" data-reveal="load" data-node-id="2074:2635">
+      <video poster="assets/tv_room.png" muted loop playsinline preload="auto" disablepictureinpicture>
+        <source src="assets/tv_room.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <div class="s5-fade" data-node-id="2072:2532"></div>
+
+    <div class="center title">
+      <p class="serif t30" data-reveal="load" data-node-id="2072:2550">산길 괴담에서 발견된<br />숨겨진 기록</p>
+    </div>
+
+    <a href="#" class="btn btn-record" data-reveal="load" data-node-id="2072:2551"><span class="serif t18">숨겨진 기록 확인하기</span></a>
+  </section>
+
+  <!-- ============ 시퀀스 6 (긴 프레임 375×2084 — 무대 안에서 세로 스크롤) ============ -->
+  <section class="step step-pass" data-step="6" data-span="1" data-tall="2084" data-node-id="2063:603">
+    <div class="tall">
+      <div class="s6-ticket" data-reveal="load" data-node-id="2063:598"><img src="assets/image2235.png" alt="" /></div>
+      <div class="s6-fade s6-fade-top" data-node-id="2063:1048"></div>
+      <div class="s6-fade s6-fade-bottom" data-node-id="2063:1051"></div>
+      <div class="s6-fade s6-fade-head" data-node-id="2063:605"></div>
+
+      <div class="center title">
+        <p class="serif t30" data-reveal="load" data-node-id="2063:623">공포 패스로 더 많은<br />괴담을 확인하세요</p>
+      </div>
+      <div class="center price">
+        <p class="serif t30" data-reveal="load" data-node-id="2065:1080">19,900원</p>
+      </div>
+      <a href="#" class="btn btn-pass" data-reveal="load" data-node-id="2065:1081"><span class="serif t18">자세히 보기</span></a>
+
+      <!-- 작품 그리드 -->
+      <div class="grid6" data-node-id="2063:625">
+        <div class="grid6-row" data-reveal="load" data-sy-at="0" data-node-id="2063:878">
+
+          <article class="work6" data-node-id="2063:879">
+            <div class="card6" data-node-id="2063:880">
+              <div class="pc pc-diet" data-node-id="2063:881">
+                <div class="pc-img"><img src="assets/diet.png" alt="" /></div>
+                <div class="pc-shadow"></div>
+                <div class="pc-title"><img src="assets/diet_title.svg" alt="" /></div>
+              </div>
+            </div>
+            <div class="work6-meta"><p class="work6-genre">일상/현대</p><p class="work6-title">다이어트</p></div>
+          </article>
+
+          <article class="work6" data-node-id="2063:904">
+            <div class="card6" data-node-id="2063:905">
+              <div class="pc pc-baekgwi" data-node-id="2063:907">
+                <div class="pc-img"><img src="assets/baekgwi.png" alt="" /></div>
+                <div class="pc-shadow"></div>
+                <div class="pc-title"><img src="assets/baekgwi_title.svg" alt="" /></div>
+              </div>
+            </div>
+            <div class="work6-meta"><p class="work6-genre">공포/스릴러</p><p class="work6-title">백귀야행</p></div>
+          </article>
+
+          <article class="work6" data-node-id="2063:931">
+            <div class="card6" data-node-id="2063:932">
+              <div class="pc pc-cafe" data-node-id="2063:933">
+                <div class="pc-img"><img src="assets/cafeteria.png" alt="" /></div>
+                <div class="pc-subtract"><img src="assets/subtract_new.svg" alt="" /></div>
+                <div class="pc-shadow"></div>
+                <div class="pc-title"><img src="assets/cafeteria_title.png" alt="" /></div>
+                <div class="pc-sub"><img src="assets/cafeteria_sub.png" alt="" /></div>
+              </div>
+            </div>
+            <div class="work6-meta"><p class="work6-genre">공포/스릴러</p><p class="work6-title">이상한 급식실:<br />점심시간의 실험</p></div>
+          </article>
+
+        </div>
+        <div class="grid6-row" data-reveal="load" data-sy-at="250" data-node-id="2063:950">
+
+          <article class="work6" data-node-id="2063:951">
+            <div class="card6" data-node-id="2063:952">
+              <div class="pc pc-home" data-node-id="2063:953">
+                <div class="pc-img"><img src="assets/image397.png" alt="" /></div>
+                <div class="ph-g1"><img src="assets/group4853.svg" alt="" /></div>
+                <div class="ph-g2"><img src="assets/group4898.svg" alt="" /></div>
+                <div class="ph-g3"><img src="assets/group4899.svg" alt="" /></div>
+              </div>
+            </div>
+            <div class="work6-meta"><p class="work6-genre">공포/스릴러</p><p class="work6-title">귀가</p></div>
+          </article>
+
+          <article class="work6" data-node-id="2063:1018">
+            <div class="card6" data-node-id="2063:1019">
+              <div class="pc pc-nine" data-node-id="2063:1020">
+                <div class="pn-img1"><img src="assets/image2222.png" alt="" /></div>
+                <div class="pn-img2"><img src="assets/image2220.png" alt="" /></div>
+                <div class="pc-shadow"></div>
+                <div class="pn-title"><img src="assets/image2228.png" alt="" /></div>
+              </div>
+            </div>
+            <div class="work6-meta"><p class="work6-genre">추리/미스터리</p><p class="work6-title">9설수</p></div>
+          </article>
+
+          <article class="work6" data-node-id="2063:1028">
+            <div class="card6" data-node-id="2063:1029">
+              <div class="pc pc-updown" data-node-id="2063:1030">
+                <div class="pc-img"><img src="assets/image364.png" alt="" /></div>
+                <div class="pu-shadow"></div>
+                <div class="pu-t1"><img src="assets/image367.png" alt="" /></div>
+                <div class="pu-t2"><img src="assets/image367.png" alt="" /></div>
+                <div class="pu-t3"><img src="assets/image367.png" alt="" /></div>
+              </div>
+            </div>
+            <div class="work6-meta"><p class="work6-genre">연애/로맨스</p><p class="work6-title">위아래: 너와 나의<br />눈높이</p></div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- 안내문 -->
+      <div class="notice" data-node-id="2065:1086">
+        <p class="notice-h">공통 안내</p>
+        <ul>
+          <li>판매 기간: 2026년 8월 31일까지</li>
+          <li>글레이즈 회원이라면 구매할 수 있습니다. 단, 현재 이용 중인 구독 상품이 있는 경우 패스 상품을 구매할 수 없습니다.</li>
+          <li>GGV 올나잇 패스, GGV BIG 3, GGV 장라 패스 중 계정당 1개의 상품만 1회 구매할 수 있습니다. 한 번 구매한 이후에는 상품 만료·환불·구독 전환 여부와 관계없이 다른 패스 상품을 추가로 구매할 수 없습니다. 단, 결제 실패 건은 제외됩니다.</li>
+          <li>상품은 결제 완료 즉시 이용이 시작되며, 각 상품에 정해진 이용 기간이 지나면 자동 종료됩니다.</li>
+          <li>각 상품에 명시된 콘텐츠와 기능만 패스 혜택에 포함됩니다. 패스 혜택에 포함되지 않은 자유 전개 이용 시 보유 크레딧이 별도로 소진됩니다.</li>
+          <li>GGV 올나잇 패스 이용 중에는 구독 상품을 구매할 수 없으며, 패스 종료 후 구매할 수 있습니다.</li>
+          <li>GGV BIG 3 또는 GGV 장라 패스 이용 중 주·월 구독 상품을 구매하면 기존 패스는 즉시 종료되고 구독 상품으로 전환됩니다. 종료된 패스의 남은 이용 기간은 복구되지 않습니다.</li>
+          <li>구매한 상품은 해당 계정에서만 이용할 수 있으며, 다른 계정으로 양도하거나 현금·슈가 등으로 교환할 수 없습니다.</li>
+          <li>환불은 글레이즈의 기존 결제 및 환불 정책을 따릅니다.</li>
+          <li>이벤트 일정 및 상품 구성은 운영 상황에 따라 변경될 수 있습니다.</li>
+        </ul>
+
+        <p class="notice-h notice-gap">판매 상품</p>
+        <p class="notice-h">GGV 올나잇 패스</p>
+        <p>12시간 동안 글레이즈에 공개된 모든 콘텐츠를 자유롭게 감상할 수 있습니다.</p>
+        <ul>
+          <li>정상가: 30,000원</li>
+          <li>할인가: 13,000원</li>
+          <li>할인율: 57%</li>
+          <li>이용 기간: 구매 즉시부터 12시간</li>
+          <li>대상 콘텐츠: 이용 기간 동안 글레이즈에 공개된 전체 콘텐츠</li>
+          <li>선택지 전개: 무제한</li>
+          <li>자유 전개: 총 50회</li>
+        </ul>
+        <p>※ 자유 전개 50회를 모두 사용한 이후에는 보유 크레딧이 별도로 소진됩니다.<br />※ 이용 기간이 종료되면 사용하지 않은 자유 전개 횟수도 함께 소멸됩니다.<br />※ 올나잇 패스 이용 중에는 주·월 구독 상품을 구매할 수 없습니다.</p>
+
+        <p class="notice-h notice-gap-s">GGV BIG 3</p>
+        <p>내가 처음 플레이한 콘텐츠 3편을 30일 동안 무제한으로 감상할 수 있습니다.</p>
+        <ul>
+          <li>정상가: 15,000원</li>
+          <li>할인가: 6,600원</li>
+          <li>할인율: 56%</li>
+          <li>이용 기간: 구매 즉시부터 30일</li>
+          <li>대상 콘텐츠: 패스 활성화 후 최초로 플레이를 시작한 서로 다른 콘텐츠 3편</li>
+          <li>선택지 전개: 무제한</li>
+          <li>자유 전개: 패스 혜택 미포함</li>
+        </ul>
+        <p>※ 콘텐츠를 처음 플레이하는 순서대로 최대 3편이 자동 등록됩니다.<br />※ 한 번 등록된 콘텐츠는 변경하거나 다른 콘텐츠로 교체할 수 없습니다.<br />※ 자유 전개 이용 시 보유 크레딧이 별도로 소진됩니다.<br />※ 이용 중 주·월 구독 상품을 구매하면 BIG 3 패스는 즉시 종료되고 구독 상품으로 전환됩니다.</p>
+
+        <p class="notice-h notice-gap-s">GGV 장라 패스</p>
+        <p>「장례식 라이브」의 선택지를 자유롭게 플레이하며 모든 엔딩에 도전할 수 있습니다.</p>
+        <ul>
+          <li>정상가: 5,000원</li>
+          <li>할인가: 3,900원</li>
+          <li>할인율: 22%</li>
+          <li>이용 기간: 구매 즉시부터 30일</li>
+          <li>대상 콘텐츠: 「장례식 라이브」</li>
+          <li>선택지 전개: 무제한</li>
+          <li>자유 전개: 패스 혜택 미포함</li>
+        </ul>
+        <p>※ 모든 엔딩이 즉시 해금되는 상품이 아니며, 선택지 전개를 무제한으로 이용하여 각 엔딩을 직접 플레이할 수 있습니다.<br />※ 자유 전개 이용 시 보유 크레딧이 별도로 소진됩니다.<br />※ 이용 중 주·월 구독 상품을 구매하면 장라 패스는 즉시 종료되고 구독 상품으로 전환됩니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4_1 : 4번 '자세히 보기' 로 열리는 상품 상세 (오버레이)
+       공용 앱바(z 50) 아래에 깔려서 로고·닫기 버튼을 그대로 쓴다 — 열려 있는 동안
+       앱바의 닫기는 이 오버레이를 닫는 역할을 맡는다. ============ -->
+  <div class="sheet" id="sheet41" aria-hidden="true" data-node-id="2074:2599">
+    <p class="serif sheet-badge" data-node-id="2074:2631">선택형 공포 게임</p>
+    <p class="serif sheet-title" data-node-id="2074:2619">괴담의 결말을 바꿔보세요</p>
+    <div class="sheet-poster" data-node-id="2074:2634"><img src="assets/image78.png" alt="산 길" /></div>
+    <a href="#" class="btn btn-play" data-node-id="2074:2636"><span class="serif t18">플레이하기</span></a>
+  </div>
+
+  <!-- ============ 공통 앱바 (모든 스텝 위에 고정) ============ -->
+  <header class="appbar" data-node-id="2061:121">
+    <div class="logo" data-node-id="2061:123" aria-label="GLAZE">
+      <img src="assets/logo_1662.svg" alt="" />
+      <img src="assets/logo_1661.svg" alt="" />
+      <img src="assets/logo_1660.svg" alt="" />
+      <img src="assets/logo_1663.svg" alt="GLAZE" />
+    </div>
+    <button type="button" class="close" aria-label="닫기" data-node-id="2061:122">
+      <img src="assets/xmark.svg" alt="" />
+    </button>
+  </header>
+
+</main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+/* =========================================================
+   빠더너스 괴담 — Figma Section 3 (2063:1052) 스크롤 스텝 구현
+   프레임 기준: 375 × 812 px, 배경 #0a0a0a
+   스텝(시퀀스) 11개를 스크롤로 넘긴다. 스텝 전환/내부 진행은 script.js
+   ========================================================= */
+
+/* ---------- 폰트 ---------- */
+/* Sandoll HeirofLight TTF 02 Bd — fonts/ 폴더에 파일을 넣으면 자동 적용 */
+@font-face {
+  font-family: "Sandoll HeirofLight";
+  src: local("Sandoll HeirofLight TTF 02 Bd"), local("SandollHeirofLightTTF-02Bd"), local("Sandoll HeirofLight Bd"),
+       url("fonts/SandollHeirofLightTTF-02Bd.woff2") format("woff2"),
+       url("fonts/SandollHeirofLightTTF-02Bd.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #0a0a0a;
+  --blue: #0a5195;
+  --white: #ffffff;
+  --font-serif: "Sandoll HeirofLight", "Noto Serif KR", "Apple SD Gothic Neo", serif;
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --gray-12: #a7abb4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-snap-type: y mandatory; }
+html, body { background: #000; color: var(--white); }
+body { font-family: var(--font-serif); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+img { display: block; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ---------- 스크롤 트랙 ----------
+   스텝 하나가 data-span 장의 .page 를 차지. 각 장에 스냅이 걸려
+   빠르게 튕겨도 시퀀스를 건너뛰지 않는다. 높이는 script.js 가 px 로 고정. */
+.track { position: relative; width: 100%; }
+.page  { scroll-snap-align: start; scroll-snap-stop: always; }
+
+/* ---------- 고정 무대 ---------- */
+.stage-wrap {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 375px;
+  height: 812px;
+  background: var(--bg);
+  overflow: hidden;
+  transform: translate(-50%, -50%);   /* scale 은 script.js 가 덧붙인다 */
+  transform-origin: center;
+}
+
+/* ---------- 스텝 ----------
+   모든 스텝이 같은 자리에 겹쳐 있고, script.js 가 스크롤 위치로
+   opacity(크로스페이드)와 --q(내부 진행률)를 갱신한다. */
+.step {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  --q: 0;   /* 내부 진행률 전체 (eased) */
+  --q1: 0;  /* 전반부 (0~0.5 → 0~1) */
+  --q2: 0;  /* 후반부 (0.5~1 → 0~1) */
+}
+.step > * { position: absolute; }
+
+/* 긴 스텝 (data-tall) — 프레임 높이가 812 를 넘는 스텝.
+   .tall 이 프레임 전체 높이를 갖고, script.js 가 스크롤량을 --sy(프레임 px)로 주면 그만큼 올린다. */
+.step[data-tall] { --sy: 0; }
+.step[data-tall] > .tall {
+  left: 0; top: 0; width: 375px;
+  transform: translateY(calc(var(--sy) * -1px));
+  will-change: transform;
+}
+.tall > * { position: absolute; }
+
+/* ---------- 공통 앱바 ---------- */
+.appbar { position: absolute; left: 0; top: 0; width: 375px; height: 48px; z-index: 50; }
+.logo { position: absolute; left: 142px; top: 36px; width: 90.318px; height: 29.737px; }
+.logo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.close { position: absolute; left: 335px; top: 12px; width: 24px; height: 24px; }
+.close img { position: absolute; left: 4.82px; top: 4.8px; width: 14.396px; height: 14.396px; }
+
+/* ---------- 텍스트 ---------- */
+.serif {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--white);
+  word-break: keep-all;
+}
+.t30 { font-size: 30px; line-height: 1.5; }
+.t18 { font-size: 18px; line-height: 1.45; }
+.t14 { font-size: 14.069px; line-height: 1.45; }
+.t11 { font-size: 11.577px; line-height: 1.45; }
+
+/* 가운데 배치 래퍼 — 안쪽 <p> 가 리빌을 맡으므로 transform 이 충돌하지 않는다 */
+.center { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.center.title { top: 177px; }
+
+/* =========================================================
+   리빌 — blur in
+   [data-reveal="load"]   스텝이 활성화되면 1회 재생
+   [data-reveal="scroll"] 스텝 내부 진행률(--q) 구간에 물려 재생, 되감김
+   [data-reveal="ripple"] 수면이 일렁이며 등장 (script.js)
+   ========================================================= */
+
+html.js [data-reveal="load"] {
+  opacity: 0;
+  filter: blur(var(--rv-blur, 40px));
+  transform: scale(var(--rv-scale, 1.03));
+  will-change: opacity, filter, transform;
+  transition:
+    opacity   var(--rv-dur, 1.2s) var(--rv-ease, cubic-bezier(0.25, 0.6, 0.3, 1)) var(--rv-delay, 0s),
+    filter    var(--rv-dur, 1.2s) var(--rv-ease, cubic-bezier(0.25, 0.6, 0.3, 1)) var(--rv-delay, 0s),
+    transform var(--rv-dur, 1.2s) var(--rv-ease, cubic-bezier(0.25, 0.6, 0.3, 1)) var(--rv-delay, 0s);
+}
+html.js [data-reveal="load"].is-visible {
+  opacity: 1;
+  filter: blur(0px);
+  transform: scale(1);
+}
+
+/* --p-op(투명도) / --p-bl(블러) 는 script.js 가 --q 구간에 맞춰 갱신 */
+html.js [data-reveal="scroll"] {
+  --p-op: 0;
+  --p-bl: 0;
+  opacity: var(--p-op);
+  filter: blur(calc((1 - var(--p-bl)) * var(--rv-blur, 40px)));
+  transform:
+    translateY(calc((1 - var(--p-op)) * var(--rv-rise, 0px)))
+    scale(calc(1 + (1 - var(--p-bl)) * var(--rv-scale-amt, 0.04)));
+  will-change: opacity, filter, transform;
+}
+
+html.js [data-reveal="ripple"] {
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity var(--rv-dur, 1.4s) var(--rv-ease, cubic-bezier(0.25, 0.6, 0.3, 1)) var(--rv-delay, 0s);
+}
+html.js [data-reveal="ripple"].is-visible { opacity: 1; }
+
+
+/* 물결 — 이미지를 가로 띠로 나눠 각 띠를 좌우로 밀어 만든다 (transform 만 사용).
+   띠는 연출 동안에만 script.js 가 만들고, 끝나면 없애고 원본 <img> 를 되돌린다. */
+.ripple-layer { position: absolute; inset: 0; overflow: hidden; }
+.ripple-strip { position: absolute; left: 0; width: 100%; background-repeat: no-repeat; will-change: transform; }
+
+/* =========================================================
+   시퀀스별 레이아웃
+   ========================================================= */
+
+/* --- 1_1 / 3_1 / 3_2 : 문장만 --- */
+.step .center > p { --rv-dur: 1.3s; --rv-blur: 36px; --rv-delay: 0.1s; }
+
+/* --- 1_2 → 1_3 : 문장이 뜬 뒤 이어서 호수가 blur in. 상단은 블러 처리한 어두운 사각형으로 페이드 (Figma 2065:1053) --- */
+.lake-img {
+  left: -323.26px;
+  top: 283.63px;
+  width: 1019.927px;
+  height: 571.608px;
+  --rv-blur: 36px;
+  --rv-scale: 1.03;
+  --rv-dur: 1.6s;
+}
+.lake-img img { width: 100%; height: 100%; object-fit: cover; }
+.lake-fade { left: -149px; top: -46px; width: 674px; height: 473px; background: var(--bg); filter: blur(50px); }
+
+/* --- 2_1 → 2_3 : 375×1418 긴 프레임. 상단은 호수 20% + 말풍선, 하단은 물속 얼굴.
+       긴 장을 다 내리면(--sy 606) 이어지는 장에서 --q 0→1 로 2_3 프레이밍까지 확대된다.
+       확대 값은 Figma 좌표 그대로 — image 76 : (-203, 812) 660×622 → (-448.936, -63.729) 930.382×875.729
+                                      Rectangle 17 : (-280, 611) 835×409 → (-604, -874) 1239.239×960.251
+       (긴 프레임은 --sy 606 만큼 올라가 있으므로 목표 y 에 606 을 더해 tall 좌표로 환산했다) --- */
+.step-talk .tall { height: 1418px; }
+.talk-lake { left: -457px; top: -4px; width: 1519px; height: 851px; --rv-blur: 28px; --rv-scale: 1.02; --rv-dur: 1.4s; }
+/* 확대가 시작되면 호수는 걷힌다 — 리빌은 바깥 div 의 opacity 를 쓰므로 img 쪽에 건다 */
+.talk-lake img { width: 100%; height: 100%; object-fit: cover; opacity: calc(0.2 * (1 - var(--q))); }
+
+/* 하단 물속 얼굴 — 말풍선 3개(b3)가 다 뜬 뒤, 스크롤이 --sy 150 에 닿아야 물결로 등장 */
+.talk-water {
+  left: -203px; top: 812px; width: 660px; height: 622px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  transform:
+    translate(calc(var(--q) * -245.936px), calc(var(--q) * -269.729px))
+    scale(calc(1 + var(--q) * 0.409669));
+  will-change: transform;
+  --rv-dur: 1.4s;
+  --ripple-amp: 26;     /* 물결 진폭 (프레임 px) */
+  --ripple-strips: 18;  /* 가로 띠 개수 */
+  --ripple-dur: 1900;   /* 잦아들기까지 (ms) */
+}
+.talk-water img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 얼굴 위를 덮는 블러 띠 — 2_3 에서는 훨씬 크고 위로 올라간다 (가로/세로 배율이 다르지만 블러 사각형이라 티가 나지 않는다) */
+.talk-fade {
+  left: -280px; top: 611px; width: 835px; height: 409px;
+  background: var(--bg); filter: blur(53.524px);
+  transform-origin: 0 0;
+  transform:
+    translate(calc(var(--q) * -324px), calc(var(--q) * -879px))
+    scale(calc(1 + var(--q) * 0.484119), calc(1 + var(--q) * 1.347803));
+  will-change: transform;
+}
+
+/* 말풍선 묶음 — 블러 띠 위에 그려지고, 확대가 시작되면 통째로 사라진다 */
+.talk-bubbles { left: 0; top: 0; width: 375px; height: 1418px; opacity: calc(1 - var(--q)); }
+.talk-bubbles > * { position: absolute; }
+
+.bubble { --rv-blur: 22px; --rv-scale: 1.04; --rv-dur: 1.0s; }
+.bubble-shape {
+  position: absolute;
+  left: 50%; top: 50%;
+  object-fit: cover;
+  transform: translate(-50%, -50%) rotate(-90deg) scaleY(-1);
+}
+.bubble .bubble-text {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  color: #000;
+}
+.bubble-1 { left: 207px; top: 142px;    width: 142.274px; height: 168.474px; }
+.bubble-1 .bubble-shape { width: 168.474px; height: 142.274px; }
+.bubble-2 { left: 25px;  top: 284.81px; width: 222.145px; height: 263.242px; }
+.bubble-2 .bubble-shape { width: 263.242px; height: 222.145px; }
+.bubble-3 { left: 204px; top: 497.81px; width: 145.016px; height: 172.13px; }
+.bubble-3 .bubble-shape { width: 172.13px; height: 145.016px; }
+
+/* --- 4 : 어떤 이야기를 들어볼까 (캐러셀) --- */
+.s4-fire { left: -92px; top: 241px; width: 511px; height: 648px; --rv-blur: 24px; --rv-scale: 1.02; --rv-dur: 1.5s; --rv-delay: 0.1s; }
+.s4-fire img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.s4-fade { left: -81px; top: -124px; width: 537.576px; height: 560px; background: var(--bg); filter: blur(37.879px); }
+
+/* 캐러셀 — 뷰포트는 프레임 전체 폭. 가운데 장이 left 80 에 서고, 다음 장이 231 간격으로 이어져
+   오른쪽 끝(311)에 걸친다. 레일을 --i 칸만큼 밀어 넘긴다. */
+.carousel { left: 0; top: 258px; width: 375px; height: 323px; --rv-blur: 20px; --rv-scale: 1.03; --rv-dur: 1.1s; --i: 0; }
+.carousel-rail {
+  position: absolute; left: 0; top: 0; height: 100%;
+  transform: translateX(calc(var(--i) * -231px));
+  transition: transform 0.55s cubic-bezier(0.32, 0.72, 0.3, 1);
+  will-change: transform;
+}
+.slide {
+  position: absolute; top: 0;
+  width: 215px; height: 323px;
+  border: 0.549px solid rgba(255, 255, 255, 0.3);
+  opacity: 0.4;
+  transition: opacity 0.55s cubic-bezier(0.32, 0.72, 0.3, 1);
+}
+.slide.is-current { opacity: 1; }
+.slide img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 좌우 화살표 — Figma 는 같은 버튼을 좌우 반전해 '다음' 으로 쓴다 */
+.nav { left: 16px; top: 406px; width: 40px; height: 40px; --rv-blur: 12px; --rv-scale: 1.05; --rv-dur: 0.9s; }
+.nav img { width: 100%; height: 100%; }
+.nav-next { left: 319px; }
+.nav-next img { transform: scaleX(-1); }
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border-radius: 28.812px;
+  background: var(--blue);
+  --rv-blur: 14px; --rv-scale: 1.03; --rv-dur: 0.9s;
+}
+.btn-choose { left: 104px; top: 603px; width: 168px; }
+
+/* --- 5 : 숨겨진 기록 --- */
+.s5-tv { left: -69px; top: -51px; width: 514px; height: 914px; --rv-blur: 34px; --rv-scale: 1.03; --rv-dur: 1.6s; --rv-delay: 0.25s; }
+.s5-tv video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.s5-fade { left: -101.18px; top: -164px; width: 578px; height: 411px; background: var(--bg); filter: blur(30px); }
+.btn-record { left: 65px; top: 603px; width: 245px; --rv-delay: 0.9s; }
+
+/* --- 4_1 : '자세히 보기' 상품 상세 오버레이 ---
+       스텝 위, 공용 앱바(z 50) 아래에 깔린다. 닫혀 있을 때는 접근성 트리에서도 빠지도록
+       visibility 까지 끈다 (transition 지연으로 페이드가 끝난 뒤 사라진다). */
+.sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: var(--bg);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+}
+.sheet.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.28s ease;
+}
+.sheet > * { position: absolute; }
+
+.sheet-badge {
+  left: 117px; top: 139px; width: 142px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; line-height: 1;
+  background: rgba(64, 64, 64, 0.3);
+  border: 0.4px solid rgba(255, 255, 255, 0.4);
+  border-radius: 100px;
+}
+.sheet-title { left: 50%; top: 188px; transform: translateX(-50%); font-size: 26px; line-height: 1.5; }
+.sheet-poster { left: 63px; top: 277px; width: 250px; height: 375px; border: 0.32px solid rgba(255, 255, 255, 0.5); }
+.sheet-poster img { width: 100%; height: 100%; object-fit: cover; }
+.btn-play { left: 100px; top: 679px; width: 174px; height: 45px; }
+
+/* 오버레이가 떠 있는 동안은 문서 스크롤을 잠근다 — 뒤 시퀀스가 넘어가지 않도록 */
+body.sheet-open { overflow: hidden; }
+
+/* --- 6 : 공포 패스 (375×2084 긴 프레임) --- */
+.step-pass .tall { height: 2084px; }
+.s6-ticket { left: -82px; top: 209px; width: 540px; height: 377px; --rv-blur: 34px; --rv-scale: 1.04; --rv-dur: 1.7s; --rv-delay: 0.3s; }
+.s6-ticket img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.s6-fade { background: var(--bg); }
+.s6-fade-top    { left: -149px;    top: -163px; width: 674px; height: 473px; filter: blur(22.438px); }
+.s6-fade-bottom { left: -149px;    top: 520px;  width: 674px; height: 473px; filter: blur(22.438px); }
+.s6-fade-head   { left: -101.18px; top: -211px; width: 578px; height: 411px; filter: blur(18.243px); }
+.center.price { top: 542.5px; }
+.center.price > p { --rv-delay: 0.9s; --rv-dur: 1.1s; --rv-blur: 24px; }
+.btn-pass { left: 109px; top: 583px; width: 157px; --rv-delay: 1.15s; }
+
+/* 작품 그리드 — 111×167 카드 3열 2행 */
+.grid6 { left: 16px; top: 725px; width: 343px; display: flex; flex-direction: column; gap: 20px; }
+.grid6-row { display: flex; gap: 5px; align-items: flex-start; --rv-blur: 18px; --rv-scale: 1.02; --rv-dur: 1.1s; }
+.grid6-row:first-child { --rv-delay: 1.3s; }   /* 첫 줄은 도착 직후 가격·버튼 다음에 */
+.work6 { display: flex; flex-direction: column; gap: 12px; width: 111px; flex-shrink: 0; }
+.card6 {
+  position: relative;
+  width: 111px; height: 167px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.work6-meta { display: flex; flex-direction: column; gap: 2px; font-family: var(--font-sans); }
+.work6-genre { font-size: 11px; font-weight: 400; line-height: 1.4; color: var(--gray-12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.work6-title { width: 111px; font-size: 16px; font-weight: 600; line-height: 1.4; letter-spacing: -0.32px; color: var(--white); overflow: hidden; text-overflow: ellipsis; word-break: keep-all; }
+
+/* 카드 안쪽 포스터 프레임 112×168 (테두리 1px 안쪽 기준 -2,-1) */
+.pc { position: absolute; left: -2px; top: -1px; width: 112px; height: 168px; overflow: hidden; }
+.pc-baekgwi, .pc-updown { top: -2px; }
+.pc > * { position: absolute; }
+.pc img { width: 100%; height: 100%; }
+.pc-img img { object-fit: cover; }
+.pc-shadow { left: -55.88px; width: 227.808px; background: #000; filter: blur(22.4px); }
+
+/* 다이어트 */
+.pc-diet .pc-img { left: -27.66px; top: -18.93px; width: 143.584px; height: 215.712px; }
+.pc-diet .pc-shadow { top: 106.62px; height: 83.888px; }
+.pc-diet .pc-title { left: 10.52px; top: 117.6px; width: 92.08px; height: 35.43px; }
+.pc-diet .pc-title img { position: absolute; left: -5.47%; top: -14.22%; width: 110.94%; height: 128.44%; }
+
+/* 백귀야행 */
+.pc-baekgwi .pc-img { left: -7.84px; top: -9.41px; width: 127.68px; height: 191.52px; }
+.pc-baekgwi .pc-shadow { left: -56.34px; top: 127.46px; height: 90.16px; background: #fff; filter: blur(16.8px); }
+.pc-baekgwi .pc-title { left: 11.86px; top: 124.66px; width: 88.35px; height: 28.67px; }
+
+/* 이상한 급식실 */
+.pc-cafe .pc-img { left: -7.92px; top: -8.51px; width: 125.832px; height: 168.224px; }
+.pc-cafe .pc-img img { object-fit: contain; object-position: bottom; }
+.pc-cafe .pc-subtract { left: -27.1px; top: -27.22px; width: 166.207px; height: 222.432px; }
+.pc-cafe .pc-subtract img { position: absolute; left: -9.43%; top: -7.04%; width: 118.86%; height: 114.08%; }
+.pc-cafe .pc-shadow { top: 123.76px; height: 71.904px; }
+.pc-cafe .pc-title { left: 9.52px; top: 121.74px; width: 92.897px; height: 25.432px; }
+.pc-cafe .pc-sub { left: 35.59px; top: 145.48px; width: 40.832px; height: 6.782px; }
+.pc-cafe .pc-sub img { object-fit: contain; object-position: bottom; }
+
+/* 귀가 */
+.pc-home { background: #aeaeae; }
+.pc-home .pc-img { left: -2.24px; top: -5.6px; width: 116.48px; height: 174.72px; }
+.ph-g1 { top: 88.17%; right: 34.62%; bottom: 8.87%;  left: 34.67%; }
+.ph-g2 { top: 70.73%; right: 34.09%; bottom: 23.32%; left: 34.12%; }
+.ph-g3 { top: 77.96%; right: 6.75%;  bottom: 16.25%; left: 6.8%; }
+
+/* 9설수 */
+.pn-img1 { left: -3.75px; top: -2.35px; width: 123.537px; height: 165.424px; }
+.pn-img2 { left: -1.34px; top: -2.35px; width: 114.688px; height: 172.032px; }
+.pn-img1 img, .pn-img2 img { object-fit: cover; }
+.pc-nine .pc-shadow { top: 118.61px; height: 71.904px; }
+.pn-title { left: 14.53px; top: 115.14px; width: 83.054px; height: 37.615px; box-shadow: 0 0 6.59px 0 rgba(0, 0, 0, 0.55); }
+.pn-title img { object-fit: contain; object-position: bottom; }
+
+/* 위아래 */
+.pc-updown { background: #dafffe; }
+.pc-updown .pc-img { left: -37.07px; top: -35.39px; width: 171.584px; height: 257.376px; }
+.pu-shadow { left: -28.78px; top: 106.18px; width: 176.288px; height: 109.536px; background: #000; filter: blur(9.862px); mix-blend-mode: luminosity; }
+.pu-t1 { left: 19.01px;  top: 144.32px; width: 63.254px; height: 20.278px; overflow: hidden; }
+.pu-t1 img { position: absolute; left: -46.99%; top: -268.28%; width: 209.84%; height: 368.38%; max-width: none; }
+.pu-t2 { left: 45.85px;  top: 89.94px;  width: 78.577px; height: 54.382px; overflow: hidden; }
+.pu-t2 img { position: absolute; left: -68.91%; top: -0.04%;   width: 168.91%; height: 137.36%; max-width: none; }
+.pu-t3 { left: -11.98px; top: 99.27px;  width: 54.152px; height: 46.086px; overflow: hidden; }
+.pu-t3 img { position: absolute; left: 0;        top: -20.29%;  width: 245.11%; height: 162.09%; max-width: none; }
+
+/* 안내문 */
+.notice {
+  left: 16px; top: 1340px; width: 343px;
+  font-family: var(--font-sans);
+  font-size: 8px; font-weight: 400; line-height: 1.45; letter-spacing: -0.08px;
+  color: #afafaf;
+  word-break: keep-all;
+}
+.notice p, .notice ul { margin: 0; }
+.notice ul { list-style: disc; padding-left: 12px; }
+.notice .notice-gap { margin-top: calc(8px * 1.45 * 2); }
+.notice .notice-gap-s { margin-top: calc(8px * 1.45); }
