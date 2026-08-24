@@ -119,11 +119,14 @@
     lastVW = vw; lastVH = vhL;
     vh = vhL;
 
-    // 세로 크롭이 9% 이하면 가로를 꽉 채운다(cover) — 요즘 폰 비율(≈375:812)에서는 사실상 풀블리드.
-    // 크롭이 그보다 크면(구형 16:9, 데스크톱 등) contain 으로 물러나 안전하게 담는다.
-    var contain = Math.min(vw / DW, vhL / DH);
-    var cover = vw / DW;
-    scale = (DH * cover - vhL <= DH * cover * 0.09) ? cover : contain;
+    // 모바일(≤768): 폭을 항상 꽉 채운다 — 양옆 여백 0. 세로가 모자라면 하단이 잘리되
+    //   크롭을 10% 로 캡해서(구형 16:9 폰) CTA 까지는 화면 안에 남긴다.
+    // 데스크톱: contain 으로 안전하게 담는다.
+    if (vw <= 768) {
+      scale = Math.min(vw / DW, vhL / (DH * 0.90));
+    } else {
+      scale = Math.min(vw / DW, vhL / DH);
+    }
     var ox = Math.max(0, (vw - DW * scale) / 2);
     var oy = Math.max(0, (vhL - DH * scale) / 2);   // cover 크롭 시엔 상단 고정 — 앱바가 잘리지 않는다
     stage.style.transform = 'translate(' + ox.toFixed(2) + 'px, ' + oy.toFixed(2) + 'px) scale(' + scale + ')';
@@ -549,12 +552,12 @@
   layout();
   update();
 
-  var ticking = false;
-  window.addEventListener('scroll', function () {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () { update(); ticking = false; });
-  }, { passive: true });
+  // 스크롤 이벤트가 환경(인앱 웹뷰 등)에 따라 window 로 전달되지 않는 경우가 있어
+  // 이벤트 의존 없이 rAF 루프에서 매 프레임 스크롤 위치를 직접 읽는다.
+  (function loop() {
+    update();
+    requestAnimationFrame(loop);
+  })();
 
   var resizeTimer;
   window.addEventListener('resize', function () {

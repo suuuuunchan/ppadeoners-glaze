@@ -14,10 +14,10 @@
 </head>
 <body>
 
-<!-- 스크롤 트랙 — 스텝마다 data-span 장(페이지) 만큼 높이를 차지. 페이지는 script.js 가 생성 -->
-<div class="track" id="track" aria-hidden="true"></div>
-
-<!-- 고정 무대 — 375×812 프레임을 화면에 맞춰 스케일 -->
+<!-- 스크롤 트랙 — sticky 무대 + 스텝마다 data-span 장(페이지) 만큼의 높이(script.js 가 생성).
+     무대가 문서 흐름 안(sticky)에 있어 iOS 툴바 전환·러버밴드에도 흔들리지 않는다. -->
+<div class="track" id="track">
+<!-- 무대 — 375×812 프레임을 화면에 맞춰 스케일. 트랙을 스크롤하는 동안 상단에 붙어 있는다 -->
 <div class="stage-wrap" id="stageWrap">
 <main class="stage" id="stage">
 
@@ -311,6 +311,7 @@
   </header>
 
 </main>
+</div>
 </div>
 
 <script src="script.js"></script>
