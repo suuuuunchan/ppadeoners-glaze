@@ -27,7 +27,7 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-snap-type: y mandatory; }
-html, body { background: #000; color: var(--white); }
+html, body { background: var(--bg); color: var(--white); }
 body { font-family: var(--font-serif); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 img { display: block; }
 a { color: inherit; text-decoration: none; }
@@ -39,23 +39,28 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .track { position: relative; width: 100%; }
 .page  { scroll-snap-align: start; scroll-snap-stop: always; }
 
-/* ---------- 고정 무대 ---------- */
+/* ---------- 고정 무대 ----------
+   래퍼 높이는 100lvh(주소창이 접힌 큰 뷰포트) — 모바일에서 주소창이 오르내려도
+   무대 크기·위치가 변하지 않는다. 주소창이 보이는 동안엔 하단이 살짝 가려질 뿐이다. */
 .stage-wrap {
   position: fixed;
-  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
   overflow: hidden;
-  background: #000;
+  background: var(--bg);
 }
 .stage {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  left: 0;
+  top: 0;
   width: 375px;
   height: 812px;
   background: var(--bg);
   overflow: hidden;
-  transform: translate(-50%, -50%);   /* scale 은 script.js 가 덧붙인다 */
-  transform-origin: center;
+  transform-origin: 0 0;   /* translate + scale 은 script.js 가 계산한다 */
 }
 
 /* ---------- 스텝 ----------
@@ -128,6 +133,12 @@ html.js [data-reveal="load"].is-visible {
   opacity: 1;
   filter: blur(0px);
   transform: scale(1);
+}
+
+/* 되감기(스크롤 역방향) — 등장보다 짧게 걷어낸다. script.js 의 fadeOutEl 이 붙인다 */
+html.js [data-reveal].is-hiding {
+  transition-duration: 0.45s !important;
+  transition-delay: 0s !important;
 }
 
 /* --p-op(투명도) / --p-bl(블러) 는 script.js 가 --q 구간에 맞춰 갱신 */

@@ -99,13 +99,34 @@
   /* ---------------------------------------------------------
      레이아웃 — 무대 스케일 + 페이지 높이 + 스텝 구간
      --------------------------------------------------------- */
+  /* 뷰포트 측정 — 100lvh(주소창이 접힌 큰 뷰포트) 프로브.
+     모바일에서 주소창이 오르내려도 이 값은 변하지 않아, 스크롤 중 재배치로
+     화면이 점프하는 일이 없다. (100lvh 미지원 브라우저는 100vh 로 동작) */
+  var vpProbe = document.createElement('div');
+  vpProbe.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100vh;visibility:hidden;pointer-events:none;';
+  try { if (window.CSS && CSS.supports('height', '100lvh')) vpProbe.style.height = '100lvh'; } catch (e) {}
+  document.body.appendChild(vpProbe);
+
+  var lastVW = 0, lastVH = 0;
+
   function layout() {
-    var vw = window.innerWidth || document.documentElement.clientWidth;
-    vh = window.innerHeight || document.documentElement.clientHeight;
+    var vw = document.documentElement.clientWidth || window.innerWidth;
+    var vhL = vpProbe.offsetHeight || window.innerHeight;
     // 숨겨진 탭/접힌 패널에서 뷰포트가 0 으로 잡히면 scale(0) 으로 굳는다 — 다음 프레임에 다시 시도
-    if (!vw || !vh) { requestAnimationFrame(function () { layout(); update(); }); return; }
-    scale = Math.min(vw / DW, vh / DH);
-    stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+    if (!vw || !vhL) { requestAnimationFrame(function () { layout(); update(); }); return; }
+    // 주소창 개폐 등 실제 치수가 그대로인 resize 는 무시 — 스크롤 위치·장 높이가 흔들리지 않는다
+    if (vw === lastVW && vhL === lastVH) return;
+    lastVW = vw; lastVH = vhL;
+    vh = vhL;
+
+    // 세로 크롭이 9% 이하면 가로를 꽉 채운다(cover) — 요즘 폰 비율(≈375:812)에서는 사실상 풀블리드.
+    // 크롭이 그보다 크면(구형 16:9, 데스크톱 등) contain 으로 물러나 안전하게 담는다.
+    var contain = Math.min(vw / DW, vhL / DH);
+    var cover = vw / DW;
+    scale = (DH * cover - vhL <= DH * cover * 0.09) ? cover : contain;
+    var ox = Math.max(0, (vw - DW * scale) / 2);
+    var oy = Math.max(0, (vhL - DH * scale) / 2);   // cover 크롭 시엔 상단 고정 — 앱바가 잘리지 않는다
+    stage.style.transform = 'translate(' + ox.toFixed(2) + 'px, ' + oy.toFixed(2) + 'px) scale(' + scale + ')';
 
     var y = 0;
     for (var s = 0; s < steps.length; s++) {
@@ -222,6 +243,8 @@
   }
 
   function play(el) {
+    clearTimeout(el._hideT);
+    el.classList.remove('is-hiding');
     if (reduceMotion) { el.classList.add('is-visible'); el._settled = true; chainFrom(el); return; }
     if (el.getAttribute('data-reveal') === 'ripple') { playRipple(el); return; }
 
@@ -330,6 +353,8 @@
 
   function resetEl(el) {
     if (el._rippleCancel) el._rippleCancel();
+    clearTimeout(el._hideT);
+    el.classList.remove('is-hiding');
     el._settled = false;
     // 되감기 트랜지션이 보이지 않도록 잠시 끄고 초기 상태로
     el.style.transition = 'none';
@@ -344,6 +369,18 @@
     step.el.classList.remove('is-active');
     setVideos(step, false);
     for (var i = 0; i < step.reveals.length; i++) resetEl(step.reveals[i]);
+  }
+
+  /* 스크롤을 되돌릴 때의 되감기 — 즉시 끄지 않고 짧은 페이드로 걷어낸다.
+     (등장 1s 안팎 ↔ 퇴장 0.45s: 역순이 자연스럽되 굼뜨지 않게) */
+  function fadeOutEl(el) {
+    if (el._rippleCancel) el._rippleCancel();
+    el._settled = false;
+    el._pending = false;
+    el.classList.add('is-hiding');
+    el.classList.remove('is-visible');
+    clearTimeout(el._hideT);
+    el._hideT = setTimeout(function () { el.classList.remove('is-hiding'); }, 500);
   }
 
   /* ---------------------------------------------------------
@@ -401,10 +438,14 @@
           var ge = s.gated[g];
           var at = parseFloat(ge.getAttribute('data-at'));
           var syAt = parseFloat(ge.getAttribute('data-sy-at'));
+          var holdAt = parseFloat(ge.getAttribute('data-hold-at'));
           var on = ge.classList.contains('is-visible');
+          // 문턱보다 한참 아래로 되돌아가면 페이드로 걷는다 — 문턱과 해제점 사이(히스테리시스)
+          // 를 넉넉히 둬서 경계에서 스크롤이 오르내려도 깜빡이지 않는다
           if (!on) show(ge);
-          else if (!isNaN(at) && at > 0 && ql < at - 0.3) resetEl(ge);
-          else if (!isNaN(syAt) && syAt > 0 && s.sy < syAt - 250) resetEl(ge);
+          else if (!isNaN(at) && at > 0 && ql < at - 0.3) fadeOutEl(ge);
+          else if (!isNaN(syAt) && syAt > 0 && s.sy < syAt - 150) fadeOutEl(ge);
+          else if (!isNaN(holdAt) && holdAt > 0 && s.hp < holdAt - 0.08) fadeOutEl(ge);
         }
       }
 
